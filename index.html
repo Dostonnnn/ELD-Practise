@@ -1,0 +1,3318 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ELD Learning Platform — USA Logistics</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap");
+
+      :root {
+        --bg: #0a0f1a;
+        --surface: #111827;
+        --surface2: #1a2236;
+        --border: #1f2d45;
+        --accent: #3b82f6;
+        --accent2: #f59e0b;
+        --red: #ef4444;
+        --green: #10b981;
+        --text: #e2e8f0;
+        --muted: #64748b;
+        --mono: "JetBrains Mono", monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Inter", sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 260px;
+        height: 100vh;
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        overflow-y: auto;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .sidebar-logo {
+        padding: 20px 20px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .sidebar-logo h2 {
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--accent);
+        letter-spacing: -0.5px;
+      }
+
+      .sidebar-logo p {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 2px;
+        font-family: var(--mono);
+      }
+
+      .sidebar-nav {
+        padding: 12px 0;
+        flex: 1;
+      }
+
+      .nav-label {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        padding: 8px 20px 4px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 20px;
+        cursor: pointer;
+        transition: all 0.15s;
+        border-left: 3px solid transparent;
+        font-size: 13px;
+        color: #94a3b8;
+      }
+
+      .nav-item:hover {
+        background: var(--surface2);
+        color: var(--text);
+      }
+
+      .nav-item.active {
+        background: rgba(59, 130, 246, 0.1);
+        border-left-color: var(--accent);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .nav-num {
+        font-family: var(--mono);
+        font-size: 11px;
+        background: var(--border);
+        color: var(--muted);
+        padding: 1px 6px;
+        border-radius: 4px;
+        min-width: 26px;
+        text-align: center;
+      }
+
+      .nav-item.active .nav-num {
+        background: var(--accent);
+        color: white;
+      }
+
+      .nav-item.quiz-nav {
+        color: var(--accent2);
+        font-weight: 600;
+        border-top: 1px solid var(--border);
+        margin-top: 8px;
+        padding-top: 14px;
+      }
+
+      .nav-item.quiz-nav:hover {
+        background: rgba(245, 158, 11, 0.1);
+      }
+      .nav-item.quiz-nav.active {
+        border-left-color: var(--accent2);
+        color: var(--accent2);
+        background: rgba(245, 158, 11, 0.1);
+      }
+
+      /* MAIN */
+      .main {
+        margin-left: 260px;
+        min-height: 100vh;
+      }
+
+      .topbar {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 16px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+      }
+
+      .topbar h1 {
+        font-size: 16px;
+        font-weight: 700;
+      }
+
+      .progress-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .progress-bar-outer {
+        width: 120px;
+        height: 6px;
+        background: var(--border);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+
+      .progress-bar-inner {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), #60a5fa);
+        border-radius: 99px;
+        transition: width 0.4s ease;
+      }
+
+      .content {
+        padding: 40px 40px 80px;
+        max-width: 860px;
+      }
+
+      /* PAGE */
+      .page {
+        display: none;
+        animation: fadeIn 0.3s ease;
+      }
+      .page.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* HERO */
+      .hero {
+        background: linear-gradient(135deg, #0f1f3d, #1a2e50);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 40px;
+        margin-bottom: 32px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        top: -40px;
+        right: -40px;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(
+          circle,
+          rgba(59, 130, 246, 0.15),
+          transparent 70%
+        );
+        border-radius: 50%;
+      }
+
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(59, 130, 246, 0.15);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        color: var(--accent);
+        padding: 4px 12px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 16px;
+        font-family: var(--mono);
+      }
+
+      .hero h2 {
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.2;
+        margin-bottom: 8px;
+      }
+      .hero p {
+        color: #94a3b8;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      /* TERM CARDS */
+      .terms-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 24px 0;
+      }
+
+      .term-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px;
+        transition: border-color 0.2s;
+      }
+
+      .term-card:hover {
+        border-color: var(--accent);
+      }
+
+      .term-title {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--accent);
+        font-weight: 600;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .term-def {
+        font-size: 13px;
+        color: #cbd5e1;
+        line-height: 1.55;
+      }
+
+      /* SINGLE FULL TERM */
+      .term-full {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 18px 20px;
+        margin-bottom: 12px;
+        transition: border-color 0.2s;
+      }
+
+      .term-full:hover {
+        border-color: rgba(59, 130, 246, 0.4);
+      }
+
+      .term-full .term-title {
+        margin-bottom: 8px;
+      }
+
+      /* SECTION HEADERS */
+      .section-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin: 28px 0 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      /* HIGHLIGHT BOX */
+      .highlight-box {
+        background: rgba(59, 130, 246, 0.08);
+        border: 1px solid rgba(59, 130, 246, 0.25);
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin: 16px 0;
+      }
+
+      .highlight-box.warn {
+        background: rgba(245, 158, 11, 0.08);
+        border-color: rgba(245, 158, 11, 0.25);
+      }
+
+      .highlight-box.danger {
+        background: rgba(239, 68, 68, 0.08);
+        border-color: rgba(239, 68, 68, 0.25);
+      }
+
+      .highlight-box.success {
+        background: rgba(16, 185, 129, 0.08);
+        border-color: rgba(16, 185, 129, 0.25);
+      }
+
+      .hb-title {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+        color: var(--accent);
+      }
+
+      .highlight-box.warn .hb-title {
+        color: var(--accent2);
+      }
+      .highlight-box.danger .hb-title {
+        color: var(--red);
+      }
+      .highlight-box.success .hb-title {
+        color: var(--green);
+      }
+
+      .hb-text {
+        font-size: 13px;
+        color: #cbd5e1;
+        line-height: 1.6;
+      }
+
+      /* HOS TABLE */
+      .hos-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        margin: 16px 0;
+      }
+
+      .hos-table th {
+        background: var(--surface2);
+        padding: 10px 14px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--muted);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .hos-table td {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        color: #cbd5e1;
+      }
+
+      .hos-table tr:last-child td {
+        border-bottom: none;
+      }
+      .hos-table tr:hover td {
+        background: var(--surface2);
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        font-family: var(--mono);
+      }
+
+      .badge-blue {
+        background: rgba(59, 130, 246, 0.2);
+        color: #60a5fa;
+      }
+      .badge-orange {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fbbf24;
+      }
+      .badge-red {
+        background: rgba(239, 68, 68, 0.2);
+        color: #f87171;
+      }
+      .badge-green {
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+      }
+
+      /* BILLING CARDS */
+      .billing-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 16px 0;
+      }
+
+      .billing-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px;
+        text-align: center;
+      }
+
+      .billing-name {
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+
+      .billing-price {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text);
+        font-family: var(--mono);
+      }
+
+      .billing-unit {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      /* STEPS */
+      .steps {
+        margin: 16px 0;
+      }
+
+      .step {
+        display: flex;
+        gap: 14px;
+        margin-bottom: 14px;
+        align-items: flex-start;
+      }
+
+      .step-num {
+        width: 28px;
+        height: 28px;
+        background: var(--accent);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .step-text {
+        font-size: 13px;
+        color: #cbd5e1;
+        line-height: 1.6;
+        padding-top: 4px;
+      }
+      .step-text strong {
+        color: var(--text);
+      }
+
+      /* RED STATES */
+      .states-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 16px 0;
+      }
+
+      .state-chip {
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.35);
+        color: #fca5a5;
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        font-family: var(--mono);
+      }
+
+      /* TIMEZONES */
+      .tz-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin: 16px 0;
+      }
+
+      .tz-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .tz-icon {
+        font-size: 24px;
+      }
+
+      .tz-name {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .tz-abbr {
+        font-size: 11px;
+        color: var(--muted);
+        font-family: var(--mono);
+        margin-top: 2px;
+      }
+
+      /* QUIZ */
+      .quiz-container {
+        max-width: 720px;
+      }
+
+      .quiz-header {
+        margin-bottom: 28px;
+      }
+
+      .quiz-header h2 {
+        font-size: 24px;
+        font-weight: 800;
+        margin-bottom: 8px;
+      }
+      .quiz-header p {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .quiz-mode-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 24px;
+      }
+
+      .tab-btn {
+        padding: 8px 20px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all 0.15s;
+      }
+
+      .tab-btn:hover {
+        border-color: var(--accent);
+        color: var(--text);
+      }
+      .tab-btn.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: white;
+      }
+
+      .q-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 28px;
+        margin-bottom: 20px;
+      }
+
+      .q-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+
+      .q-num {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .q-text {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        line-height: 1.5;
+      }
+
+      .q-options {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .q-opt {
+        background: var(--surface2);
+        border: 2px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 16px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.15s;
+        color: #cbd5e1;
+      }
+
+      .q-opt:hover {
+        border-color: var(--accent);
+        color: var(--text);
+      }
+      .q-opt.correct {
+        border-color: var(--green);
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--green);
+      }
+      .q-opt.wrong {
+        border-color: var(--red);
+        background: rgba(239, 68, 68, 0.1);
+        color: var(--red);
+      }
+      .q-opt.disabled {
+        cursor: not-allowed;
+      }
+
+      .q-feedback {
+        display: none;
+        margin-top: 14px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .q-feedback.show {
+        display: block;
+      }
+      .q-feedback.ok {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        color: #6ee7b7;
+      }
+      .q-feedback.bad {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #fca5a5;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 22px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.15s;
+        font-family: "Inter", sans-serif;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: white;
+      }
+      .btn-primary:hover {
+        background: #2563eb;
+      }
+      .btn-secondary {
+        background: var(--surface2);
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .btn-secondary:hover {
+        border-color: var(--accent);
+      }
+      .btn-danger {
+        background: var(--red);
+        color: white;
+      }
+      .btn-danger:hover {
+        background: #dc2626;
+      }
+      .btn-gold {
+        background: var(--accent2);
+        color: #0a0f1a;
+      }
+      .btn-gold:hover {
+        background: #d97706;
+      }
+
+      /* SCORE */
+      .score-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 40px;
+        text-align: center;
+        margin: 20px 0;
+      }
+
+      .score-ring {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: conic-gradient(var(--accent) 0%, var(--surface2) 0%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        position: relative;
+      }
+
+      .score-ring::before {
+        content: "";
+        position: absolute;
+        inset: 10px;
+        background: var(--surface);
+        border-radius: 50%;
+      }
+
+      .score-num {
+        font-size: 32px;
+        font-weight: 800;
+        font-family: var(--mono);
+        position: relative;
+        z-index: 1;
+        color: var(--accent);
+      }
+
+      .score-title {
+        font-size: 20px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .score-sub {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      /* MATCHING */
+      .matching-wrap {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin: 20px 0;
+      }
+
+      .match-col h4 {
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
+      }
+
+      .match-item {
+        background: var(--surface2);
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 8px;
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.15s;
+      }
+
+      .match-item:hover {
+        border-color: var(--accent);
+      }
+      .match-item.selected {
+        border-color: var(--accent);
+        background: rgba(59, 130, 246, 0.1);
+      }
+      .match-item.matched {
+        border-color: var(--green);
+        background: rgba(16, 185, 129, 0.1);
+        color: var(--green);
+        cursor: default;
+      }
+      .match-item.wrong-match {
+        border-color: var(--red);
+        background: rgba(239, 68, 68, 0.1);
+        animation: shake 0.3s;
+      }
+
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-6px);
+        }
+        75% {
+          transform: translateX(6px);
+        }
+      }
+
+      /* RESPONSIVE */
+      @media (max-width: 900px) {
+        .sidebar {
+          width: 220px;
+        }
+        .main {
+          margin-left: 220px;
+        }
+        .terms-grid {
+          grid-template-columns: 1fr;
+        }
+        .billing-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+
+      /* SCROLLBAR */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+      <div class="sidebar-logo">
+        <h2>ELD Academy</h2>
+        <p>USA Logistics Training</p>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-label">Lessons</div>
+        <div class="nav-item active" onclick="showPage('l1', this)">
+          <span class="nav-num">01</span> What is Logistics?
+        </div>
+        <div class="nav-item" onclick="showPage('l2', this)">
+          <span class="nav-num">02</span> Departments
+        </div>
+        <div class="nav-item" onclick="showPage('l3', this)">
+          <span class="nav-num">03</span> HOS Rules
+        </div>
+        <div class="nav-item" onclick="showPage('l4', this)">
+          <span class="nav-num">04</span> ELD Devices
+        </div>
+        <div class="nav-item" onclick="showPage('l5', this)">
+          <span class="nav-num">05</span> ELD Logs
+        </div>
+        <div class="nav-item" onclick="showPage('l6', this)">
+          <span class="nav-num">06</span> Billing
+        </div>
+        <div class="nav-item" onclick="showPage('l7', this)">
+          <span class="nav-num">07</span> Company Setup
+        </div>
+        <div class="nav-item" onclick="showPage('l8', this)">
+          <span class="nav-num">08</span> Device Order
+        </div>
+        <div class="nav-item" onclick="showPage('l9', this)">
+          <span class="nav-num">09</span> Device Connect
+        </div>
+        <div class="nav-item" onclick="showPage('l10', this)">
+          <span class="nav-num">10</span> Monitoring
+        </div>
+        <div class="nav-label" style="margin-top: 8px">Tests</div>
+        <div class="nav-item quiz-nav" onclick="showPage('quiz', this)">
+          🧠 Logistics Quiz
+        </div>
+        <div class="nav-item quiz-nav" onclick="showPage('states', this)">
+          🗺️ USA States Test
+        </div>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="topbar">
+        <h1 id="page-title">Lesson 1 — What is Logistics?</h1>
+        <div class="progress-wrap">
+          <span id="progress-text">0% complete</span>
+          <div class="progress-bar-outer">
+            <div
+              class="progress-bar-inner"
+              id="progress-bar"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- LESSON 1 -->
+        <div class="page active" id="l1">
+          <div class="hero">
+            <div class="hero-badge">📦 Lesson 1</div>
+            <h2>What is Logistics?</h2>
+            <p>
+              Understanding the foundation of USA Logistics — how goods move
+              from point A to point B safely and on time.
+            </p>
+          </div>
+
+          <div class="highlight-box danger">
+            <div class="hb-title">🔴 Red States — High Risk</div>
+            <div class="hb-text">
+              There are <strong>10 RED states</strong> with stricter ELD
+              regulation enforcement. We do
+              <strong>NOT recommend</strong> opening new hours in these states.
+            </div>
+          </div>
+
+          <div class="states-grid">
+            <div class="state-chip">Washington</div>
+            <div class="state-chip">Florida</div>
+            <div class="state-chip">Oregon</div>
+            <div class="state-chip">Wyoming</div>
+            <div class="state-chip">Arizona</div>
+            <div class="state-chip">New Mexico</div>
+            <div class="state-chip">Idaho</div>
+            <div class="state-chip">Utah</div>
+            <div class="state-chip">California</div>
+            <div class="state-chip">Montana</div>
+          </div>
+
+          <div class="section-title">Logistics Definitions</div>
+
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">📌 Definition 1</div>
+              <div class="term-def">
+                Managing how resources like products and supplies are obtained,
+                stored, and moved to where they are needed. Includes finding and
+                choosing suppliers and distributors.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">📌 Definition 2</div>
+              <div class="term-def">
+                Organizing how to get products from where they're made to where
+                they need to go. Includes moving and storing things so customers
+                get orders on time.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">📌 Definition 3</div>
+              <div class="term-def">
+                The art of moving things from point A to point B — making sure
+                products reach their destination safely and on time.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">📌 Definition 4</div>
+              <div class="term-def">
+                Connects suppliers, shippers, and warehouses, building strong
+                partnerships throughout the supply chain.
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">4 US Time Zones</div>
+          <div class="tz-grid">
+            <div class="tz-card">
+              <div class="tz-icon">🕐</div>
+              <div>
+                <div class="tz-name">Eastern Time Zone</div>
+                <div class="tz-abbr">EST / UTC-5</div>
+              </div>
+            </div>
+            <div class="tz-card">
+              <div class="tz-icon">🕑</div>
+              <div>
+                <div class="tz-name">Central Time Zone</div>
+                <div class="tz-abbr">CST / UTC-6</div>
+              </div>
+            </div>
+            <div class="tz-card">
+              <div class="tz-icon">🕒</div>
+              <div>
+                <div class="tz-name">Mountain Time Zone</div>
+                <div class="tz-abbr">MST / UTC-7</div>
+              </div>
+            </div>
+            <div class="tz-card">
+              <div class="tz-icon">🕓</div>
+              <div>
+                <div class="tz-name">Pacific Time Zone</div>
+                <div class="tz-abbr">PST / UTC-8</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Logistics Transport Types</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">🚛 Road & Truck</div>
+              <div class="term-def">
+                <strong>Pro:</strong> Handles small loads, direct delivery.<br /><strong
+                  >Con:</strong
+                >
+                Delayed by weather or traffic.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">✈️ Airplane</div>
+              <div class="term-def">
+                <strong>Pro:</strong> Fast, good for electronics/medicine.<br /><strong
+                  >Con:</strong
+                >
+                Very expensive, weather delays.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🚂 Rail</div>
+              <div class="term-def">
+                <strong>Pro:</strong> Heavy cargo — coal, oil, farm products.<br /><strong
+                  >Con:</strong
+                >
+                Fixed schedules, extra transfer time.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🚢 Sea</div>
+              <div class="term-def">
+                <strong>Pro:</strong> Cheapest, highest capacity long
+                distance.<br /><strong>Con:</strong> Slow, port delays,
+                political issues.
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Key Roles</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">📦 Carriers</div>
+              <div class="term-def">
+                Drive the goods to where they need to go.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🤝 Brokers</div>
+              <div class="term-def">
+                Connect shippers with carriers to move goods efficiently.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🏭 Shippers</div>
+              <div class="term-def">The ones who need to send products.</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🇺🇸 USA Stats</div>
+              <div class="term-def">
+                50 total states — 10 Red states (stricter ELD enforcement).
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LESSON 2 -->
+        <div class="page" id="l2">
+          <div class="hero">
+            <div class="hero-badge">🏢 Lesson 2</div>
+            <h2>Departments in Logistics</h2>
+            <p>
+              Learn all key departments and driver types within a logistics
+              company.
+            </p>
+          </div>
+
+          <div class="section-title">Company Departments</div>
+
+          <div class="term-full">
+            <div class="term-title">📡 Dispatch Department</div>
+            <div class="term-def">
+              Truck dispatchers organize where trucks and goods should go and
+              communicate with drivers. They book loads, help drivers pick up
+              and deliver, handle paperwork, and use computers to track
+              everything.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">🚛 Fleet Department</div>
+            <div class="term-def">
+              Manages company vehicles to lower risks (financial losses on
+              trucks, non-compliance). Plans and organizes trucks to work better
+              and meet legal requirements.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">💰 Accounting Department</div>
+            <div class="term-def">
+              Handles all money-related things: recording sales, paying bills,
+              managing payroll, paying taxes. Analyzes company finances to help
+              make smart money decisions.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">🛡️ Safety Department</div>
+            <div class="term-def">
+              Creates safety policies, trains employees on health & safety,
+              ensures compliance with workplace safety laws. Goal: reduce risks,
+              keep everyone safe, prevent accidents.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">🤝 Brokerage</div>
+            <div class="term-def">
+              A broker connects companies that need to ship goods with
+              transportation services. Handles arrangements and paperwork for
+              efficient, cost-effective transport.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">⛽ Fuel Department</div>
+            <div class="term-def">
+              Manages fuel for all vehicles — ensuring enough fuel while keeping
+              costs low and following environmental rules.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">📱 ELD Department</div>
+            <div class="term-def">
+              Manages Electronic Logging Devices for commercial drivers. ELD
+              records: Date, time, location • Engine power status, user auth •
+              Miles driven, real GPS tracking.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">👥 HR Department</div>
+            <div class="term-def">
+              Human Resources — hiring, training, performance review, pay &
+              benefits, legal compliance, problem resolution, and workplace
+              conduct rules.
+            </div>
+          </div>
+
+          <div class="section-title">Driver Types</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">🏢 Company Driver</div>
+              <div class="term-def">
+                Works as employee. Drives company's trucks. Company pays for
+                maintenance, fuel, insurance.
+                <strong>Lowest pay, least freedom.</strong>
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">📋 Lease Driver</div>
+              <div class="term-def">
+                Leases a truck from the company. Pays to use it, option to buy
+                later. Covers some expenses but earns
+                <strong>bigger portion</strong> than company drivers.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🔑 Owner-Operator</div>
+              <div class="term-def">
+                Owns their truck. Runs own business. Pays all truck costs but
+                gets most <strong>freedom and highest pay.</strong>
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">👫 Sister Company</div>
+              <div class="term-def">
+                Owned by same parent company. Handles different parts of
+                logistics or serves different markets. Like siblings under one
+                parent.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LESSON 3 -->
+        <div class="page" id="l3">
+          <div class="hero">
+            <div class="hero-badge">⏱️ Lesson 3</div>
+            <h2>HOS Rules</h2>
+            <p>
+              Hours of Service regulations — the core rules every ELD operator
+              must know.
+            </p>
+          </div>
+
+          <div class="terms-grid" style="margin-bottom: 24px">
+            <div class="term-card">
+              <div class="term-title">FMCSA</div>
+              <div class="term-def">
+                Federal Motor Carrier Safety Administration — agency that
+                regulates trucking in the US. Mission: reduce crashes, injuries,
+                and fatalities involving large trucks and buses.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">HOS</div>
+              <div class="term-def">
+                Hours of Service — maximum time drivers can be on duty including
+                driving time, plus required rest periods to ensure alertness.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">DOT</div>
+              <div class="term-def">
+                Department of Transportation — performs inspections on
+                commercial motor vehicles (CMVs) to increase roadway safety.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">PTI</div>
+              <div class="term-def">
+                Pre-Trip Inspection — ~15 min inspection before driving each
+                day. Federal requirement. Must be logged as "on duty not
+                driving." Checks lights, engine, tires, brakes, chassis, fuel
+                tanks.
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">HOS Key Numbers</div>
+          <table class="hos-table">
+            <thead>
+              <tr>
+                <th>Rule</th>
+                <th>Limit</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <span class="badge badge-blue">11-Hour</span> Driving Limit
+                </td>
+                <td>11 hrs</td>
+                <td>
+                  Max driving within 14-hour window. After 11h driving → 10h off
+                  duty required.
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <span class="badge badge-orange">14-Hour</span> Shift Limit
+                </td>
+                <td>14 hrs</td>
+                <td>
+                  Once 14 consecutive hours reached → must take 10 consecutive
+                  hours off duty.
+                </td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-red">30-Min</span> Break</td>
+                <td>After 8h</td>
+                <td>
+                  Required 30-minute consecutive break after 8 cumulative
+                  driving hours.
+                </td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-green">70/8</span> Cycle</td>
+                <td>70 hrs / 8 days</td>
+                <td>
+                  Max working hours (drive + on-duty) in consecutive 8-day
+                  period.
+                </td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-blue">34-Hour</span> Reset</td>
+                <td>34 hrs off</td>
+                <td>
+                  Taking 34 hours off resets your 70-hour cycle to a fresh
+                  start.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="section-title">Duty Statuses</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">🛏️ SB — Sleeper Berth</div>
+              <div class="term-def">
+                Sleep berth time. Pairings MUST add up to at least 10 hours.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">💼 On-Duty</div>
+              <div class="term-def">
+                ELD prompts driver to confirm status if vehicle hasn't moved for
+                5 consecutive minutes.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🌙 Off-Duty</div>
+              <div class="term-def">
+                Driver indicates off-duty for non-driving periods. Must
+                edit/annotate later if missed.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🚗 Driving</div>
+              <div class="term-def">
+                ELD auto-switches to Driving status when vehicle moves at ≥5
+                mph.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🏠 PC — Personal Conveyance</div>
+              <div class="term-def">
+                Using the truck for personal needs while NOT working. Max
+                recommended: 50 miles.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🅿️ Yard Move</div>
+              <div class="term-def">
+                Moving truck in yard/dock. Does NOT affect 11h drive time BUT
+                does affect 14h clock.
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">SSB & RECAP</div>
+          <div class="term-full">
+            <div class="term-title">SSB — Split Sleeper Berth</div>
+            <div class="term-def">
+              Two periods combined = at least 10 hours off-duty. One period must
+              be ≥8 but &lt;10 hours in sleeper berth + another period of ≥2
+              hours (off-duty, SB, or combined).
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">RECAP</div>
+            <div class="term-def">
+              You can work 70h in 8 days. Without 34h reset, use "recap hours" —
+              your 1st day's working hours (ON DUTY + Driving) get added back on
+              your 9th day.<br /><br /><strong>Example:</strong> Day 1 = 13h
+              worked + 20h remaining on 8th day = <strong>33h</strong> available
+              on day 9.
+            </div>
+          </div>
+
+          <div class="section-title">DOT Inspection Levels</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">Level I</div>
+              <div class="term-def">North American Standard Inspection</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Level II</div>
+              <div class="term-def">Walk-Around Driver/Vehicle Inspection</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Level III</div>
+              <div class="term-def">Driver-Only Inspection</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Level IV</div>
+              <div class="term-def">Special Inspections</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Level V</div>
+              <div class="term-def">Vehicle-Only Inspection</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Level VI</div>
+              <div class="term-def">
+                Enhanced NAS Inspection for Radioactive Shipments
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LESSON 4 -->
+        <div class="page" id="l4">
+          <div class="hero">
+            <div class="hero-badge">📱 Lesson 4</div>
+            <h2>ELD Devices & Platforms</h2>
+            <p>Hardware and software used in the ELD department.</p>
+          </div>
+
+          <div class="section-title">ELD Device Types</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">PT30</div>
+              <div class="term-def">
+                Main ELD device type. Syncs with vehicle engine to automatically
+                record driving time for HOS compliance.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">IOSiX</div>
+              <div class="term-def">
+                Second main ELD device type. Connects via diagnostic port to
+                record miles, engine hours, and GPS location.
+              </div>
+            </div>
+          </div>
+
+          <div class="highlight-box">
+            <div class="hb-title">Cable Types</div>
+            <div class="hb-text">
+              <strong>9-pin cable</strong> or <strong>16-pin cable</strong> —
+              plug into vehicle's diagnostic port (OBD). Allows ELD to gather
+              distance traveled, engine data, and hours of operation.
+            </div>
+          </div>
+
+          <div class="section-title">ELD Platforms We Use</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">Factor ELD</div>
+              <div class="term-def">$79/truck per month</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">TT ELD</div>
+              <div class="term-def">$89/truck per month</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Bluestar ELD</div>
+              <div class="term-def">$105/truck per month</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Powertrucks ELD</div>
+              <div class="term-def">$80/truck per month</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Columbus ELD</div>
+              <div class="term-def">One of our platforms</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">GPS Tab</div>
+              <div class="term-def">$29/driver per month</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">CTE-Log</div>
+              <div class="term-def">$50/truck per month</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Master ELD</div>
+              <div class="term-def">One of our platforms</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">ELD4Trucking</div>
+              <div class="term-def">One of our platforms</div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Samsara</div>
+              <div class="term-def">One of our platforms</div>
+            </div>
+          </div>
+
+          <div class="section-title">Key Terms</div>
+          <div class="term-full">
+            <div class="term-title">BOL — Bill of Lading</div>
+            <div class="term-def">
+              Legal document issued by a carrier to a shipper. Details the type,
+              quantity, and destination of goods being carried.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">CDL — Commercial Driver's License</div>
+            <div class="term-def">
+              Allows approved driver to operate 18-wheelers, tanker vehicles,
+              and vehicles transporting hazardous materials.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">Cab Card</div>
+            <div class="term-def">
+              Truck Registration card — proof of registration for commercial
+              vehicles. Contains VIN, registered weight, and jurisdiction info.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">Paper Logbook</div>
+            <div class="term-def">
+              Manual paper log template filled out by the driver. Now replaced
+              by ELD for most carriers.
+            </div>
+          </div>
+
+          <div class="section-title">Operations Terms</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">📦 Pick Up</div>
+              <div class="term-def">
+                Collecting goods into the trailer from a specific location
+                address.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🔗 Hook Up</div>
+              <div class="term-def">
+                Connecting trailer to truck. Trailer state: empty or loaded.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">📍 Drop Off</div>
+              <div class="term-def">
+                Dropping trailer at specific location (Facility, Warehouse,
+                etc.).
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🚚 Delivery</div>
+              <div class="term-def">
+                Unloading contents from the trailer so it becomes empty.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🐐 Bobtail (PO)</div>
+              <div class="term-def">
+                Power Only — semi-truck on road WITHOUT attached trailer.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🚛 Deadheading</div>
+              <div class="term-def">
+                Driving a cargo truck pulling an EMPTY trailer.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">⏰ ETA</div>
+              <div class="term-def">
+                Estimated Time of Arrival — when shipment is expected to arrive.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🕐 ATD</div>
+              <div class="term-def">
+                Actual Time of Departure — precise time shipment left its
+                origin.
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Truck Types</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">Day Cab Truck</div>
+              <div class="term-def">
+                Most common commercial truck. Paired with commercial trailer for
+                hauling goods. No sleeper compartment.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Box Truck</div>
+              <div class="term-def">
+                Chassis cab truck with enclosed cargo space attached to the
+                back.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Flatbed Truck</div>
+              <div class="term-def">
+                Features a large open-air flat bed. Good for oversized/irregular
+                cargo.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Hot Loads</div>
+              <div class="term-def">
+                Priority deliveries with tight deadlines. Must be delivered very
+                quickly.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LESSON 5 -->
+        <div class="page" id="l5">
+          <div class="hero">
+            <div class="hero-badge">📊 Lesson 5</div>
+            <h2>ELD Logs</h2>
+            <p>
+              Everything recorded in the ELD system — events, inspections, and
+              compliance tracking.
+            </p>
+          </div>
+
+          <div class="section-title">Automatic ELD Events</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">⚡ Power Up</div>
+              <div class="term-def">
+                Automatically recorded when vehicle engine is STARTED.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🔌 Shut Down</div>
+              <div class="term-def">
+                Recorded when engine is turned OFF. Marks end of vehicle
+                operation period.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">📍 Intermediate Event</div>
+              <div class="term-def">
+                Auto-recorded at least every HOUR when vehicle is in motion.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">🛣️ GPS Tracking</div>
+              <div class="term-def">
+                Real-time location data for each vehicle. Icons show: moving,
+                idle, or offline status.
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Key Log Terms</div>
+          <div class="term-full">
+            <div class="term-title">
+              DVIR — Driver's Vehicle Inspection Report
+            </div>
+            <div class="term-def">
+              Document filled out at end of day to let the company know about
+              any unsafe or missing equipment on the vehicle.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">RODS — Record of Duty Status</div>
+            <div class="term-def">
+              Log that truck drivers use to record work hours including driving
+              and rest times.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">
+              ERODS — Electronic Record of Duty Status
+            </div>
+            <div class="term-def">
+              Digital version of RODS created by ELDs. Automatically records
+              driver activity for easy compliance management.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">
+              IFTA — International Fuel Tax Agreement
+            </div>
+            <div class="term-def">
+              Created for truckers who frequently cross state lines. Simplifies
+              fuel tax accounting and reduces paperwork for trucking companies.
+            </div>
+          </div>
+
+          <div class="section-title">Log Features</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">PF — Profile Form</div>
+              <div class="term-def">
+                Digital record for each driver. Includes trailer number and
+                shipping documents (load info). Must be filled EVERY DAY.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Certification</div>
+              <div class="term-def">
+                Drivers confirm their driving logs are correct. Ensures records
+                are accurate and legally compliant.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Engine Hours</div>
+              <div class="term-def">
+                Total time truck engine has been running. Used to schedule
+                maintenance and track vehicle usage.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Odometer</div>
+              <div class="term-def">
+                Tool that measures total distance the vehicle has traveled.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Driver Alarm</div>
+              <div class="term-def">
+                Alert function for dispatchers — wakes up drivers or reminds
+                them of required actions to maintain schedule and safety.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Violations</div>
+              <div class="term-def">
+                When drivers don't follow driving/rest rules. ELD tracks
+                mistakes to ensure compliance with HOS laws.
+              </div>
+            </div>
+          </div>
+
+          <div class="highlight-box warn">
+            <div class="hb-title">⚠️ Unidentified Driving Records</div>
+            <div class="hb-text">
+              Occurs when ELD detects >30 minutes of driving for an unidentified
+              driver in a 24h period. Common in areas with bad internet
+              connection.<br /><br /><strong>Action:</strong> Always REJECT/NO
+              these requests. They come from the system itself.<br /><br /><strong
+                >If DOT Inspector asks:</strong
+              >
+              The driver's answer to "what will you do?" should be
+              <strong>YES</strong> (confirm the driving).
+            </div>
+          </div>
+
+          <div class="section-title">Monitoring Account Types</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">Dispatcher Access</div>
+              <div class="term-def">
+                Access to driver locations, logs, and real-time status
+                management.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Fleet Manager Access</div>
+              <div class="term-def">
+                Vehicle management, maintenance tracking, and fleet-wide
+                overview.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Administrator Access</div>
+              <div class="term-def">
+                Full access to all company data, settings, and reports.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Broker Access</div>
+              <div class="term-def">
+                Needs API key to safely access truck location and driving hours
+                data.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LESSON 6 -->
+        <div class="page" id="l6">
+          <div class="hero">
+            <div class="hero-badge">💳 Lesson 6</div>
+            <h2>Billing Management</h2>
+            <p>
+              Subscription rates, payment methods, and billing system
+              management.
+            </p>
+          </div>
+
+          <div class="section-title">Subscription Rates</div>
+          <div class="billing-grid">
+            <div class="billing-card">
+              <div class="billing-name">Blue Star ELD</div>
+              <div class="billing-price">$105</div>
+              <div class="billing-unit">per truck/month</div>
+            </div>
+            <div class="billing-card">
+              <div class="billing-name">Powertrucks ELD</div>
+              <div class="billing-price">$80</div>
+              <div class="billing-unit">per truck/month</div>
+            </div>
+            <div class="billing-card">
+              <div class="billing-name">TT ELD</div>
+              <div class="billing-price">$89</div>
+              <div class="billing-unit">per truck/month</div>
+            </div>
+            <div class="billing-card">
+              <div class="billing-name">Factor ELD</div>
+              <div class="billing-price">$79</div>
+              <div class="billing-unit">per truck/month</div>
+            </div>
+            <div class="billing-card">
+              <div class="billing-name">Evo ELD</div>
+              <div class="billing-price">$89</div>
+              <div class="billing-unit">per truck/month</div>
+            </div>
+            <div class="billing-card">
+              <div class="billing-name">CTE LOG</div>
+              <div class="billing-price">$50</div>
+              <div class="billing-unit">per truck/month</div>
+            </div>
+            <div class="billing-card">
+              <div class="billing-name">GPS TAB</div>
+              <div class="billing-price">$29</div>
+              <div class="billing-unit">per driver/month</div>
+            </div>
+            <div class="billing-card">
+              <div class="billing-name">Road STAR ELD</div>
+              <div class="billing-price">$29</div>
+              <div class="billing-unit">per driver/month</div>
+            </div>
+          </div>
+
+          <div class="section-title">Payment Methods</div>
+          <div class="states-grid" style="margin: 16px 0">
+            <div
+              class="state-chip"
+              style="
+                background: rgba(59, 130, 246, 0.15);
+                border-color: rgba(59, 130, 246, 0.35);
+                color: #93c5fd;
+              "
+            >
+              Zelle
+            </div>
+            <div
+              class="state-chip"
+              style="
+                background: rgba(59, 130, 246, 0.15);
+                border-color: rgba(59, 130, 246, 0.35);
+                color: #93c5fd;
+              "
+            >
+              CashApp
+            </div>
+            <div
+              class="state-chip"
+              style="
+                background: rgba(59, 130, 246, 0.15);
+                border-color: rgba(59, 130, 246, 0.35);
+                color: #93c5fd;
+              "
+            >
+              WISE
+            </div>
+            <div
+              class="state-chip"
+              style="
+                background: rgba(59, 130, 246, 0.15);
+                border-color: rgba(59, 130, 246, 0.35);
+                color: #93c5fd;
+              "
+            >
+              MoneyGram
+            </div>
+            <div
+              class="state-chip"
+              style="
+                background: rgba(59, 130, 246, 0.15);
+                border-color: rgba(59, 130, 246, 0.35);
+                color: #93c5fd;
+              "
+            >
+              Western Union
+            </div>
+            <div
+              class="state-chip"
+              style="
+                background: rgba(59, 130, 246, 0.15);
+                border-color: rgba(59, 130, 246, 0.35);
+                color: #93c5fd;
+              "
+            >
+              Remitly
+            </div>
+          </div>
+
+          <div class="section-title">Billing Rules</div>
+          <div class="term-full">
+            <div class="term-title">Subscription Update</div>
+            <div class="term-def">
+              System auto-charges on the 1st of each month. If driver starts
+              mid-month (e.g., 15th) → you only pay for HALF the month. If
+              service is stopped → remaining credit stays for future charges.
+            </div>
+          </div>
+
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">✅ PAID Status</div>
+              <div class="term-def">
+                Invoice fully settled. No further payment due.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">❌ VOIDED Status</div>
+              <div class="term-def">
+                Invoice canceled, no longer valid. No payment needed.
+              </div>
+            </div>
+          </div>
+
+          <div class="highlight-box danger">
+            <div class="hb-title">Voided Reasons</div>
+            <div class="hb-text">
+              Card can be voided if: bank declines transaction • insufficient
+              funds • payment blocked • invalid API calls during processing.
+            </div>
+          </div>
+
+          <div class="section-title">API Key & Highway</div>
+          <div class="term-full">
+            <div class="term-title">API Key</div>
+            <div class="term-def">
+              Code that identifies software trying to access ELD data. Like a
+              password allowing software programs to securely connect and
+              exchange information. Brokers need it to check truck location and
+              driving hours.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">Highway Integration (Broker request)</div>
+            <div class="term-def">
+              <strong>Step 1:</strong> Get the API key from your ELD
+              provider.<br />
+              <strong>Step 2:</strong> Share API key with broker (ensure they
+              have permission).<br />
+              <strong>Step 3:</strong> Broker sets up connection to receive ELD
+              data.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">Invoice</div>
+            <div class="term-def">
+              Document showing what you need to pay for products/services. Lists
+              items, costs, and payment instructions.
+            </div>
+          </div>
+        </div>
+
+        <!-- LESSON 7 -->
+        <div class="page" id="l7">
+          <div class="hero">
+            <div class="hero-badge">🏗️ Lesson 7</div>
+            <h2>Company Activation</h2>
+            <p>
+              How to set up companies, drivers, and vehicles in the ELD system.
+            </p>
+          </div>
+
+          <div class="section-title">Creating a New Company</div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-text">
+                In 'Companies' window → click
+                <strong>'+ Create Company'</strong> (top right)
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-text">
+                Fill in:
+                <strong>Company Name, USDOT Number, Company Address</strong>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-text">
+                Select correct <strong>TIMEZONE</strong> for company's location
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-text">
+                Click <strong>'Confirm'</strong> — company added to system
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Adding a New Driver</div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-text">
+                Go to <strong>'Settings' → 'Drivers'</strong>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-text">
+                Fill:
+                <strong>Username, First/Last Name, Email, Phone Number</strong>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-text">
+                Enter <strong>state that issued license</strong> and
+                <strong>license number</strong>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-text">
+                <strong>Username and password should be IDENTICAL</strong> for
+                ease of use
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">5</div>
+              <div class="step-text">Click <strong>'Save'</strong></div>
+            </div>
+          </div>
+
+          <div class="section-title">Adding a Vehicle</div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-text">
+                Go to <strong>'Settings' → 'Vehicles'</strong>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-text">
+                Fill: <strong>Vehicle Number, Make, Model, Year, VIN</strong> ⚠️
+                VIN can't be changed after saving!
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-text">
+                Fuel type: select <strong>'Diesel'</strong>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-text">
+                Enter <strong>license plate state</strong> and
+                <strong>plate number</strong>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">5</div>
+              <div class="step-text">Click <strong>'Save'</strong></div>
+            </div>
+          </div>
+
+          <div class="section-title">Key Terms</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">USDOT Number</div>
+              <div class="term-def">
+                Identifies your business. Required on every commercial motor
+                vehicle operated.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">MC Number</div>
+              <div class="term-def">
+                Identifies carriers transporting regulated commodities for hire
+                in interstate commerce.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Safety Audit</div>
+              <div class="term-def">
+                Evaluates safety performance and recordkeeping. Auditors access
+                ELD reports for past 6 months (usually request 1 month logs,
+                BOL, Fuel reports).
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">OOS Violation</div>
+              <div class="term-def">
+                Out of Service — serious regulation breach causing
+                vehicle/driver to be declared out of service. Must stop until
+                problem is fixed.
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Driver's Log & Transfer</div>
+          <div class="term-full">
+            <div class="term-title">Driver's Log</div>
+            <div class="term-def">
+              Shows: time on breaks, driving, shifts, current cycle,
+              intermediate events (every hour), engine hours, odometer,
+              date/year. Option to view profile and certify log.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">Transfer Logs</div>
+            <div class="term-def">
+              Select date range and send method:
+              <strong>online, by email, or download</strong>. Then click
+              'Transfer Data'.
+            </div>
+          </div>
+
+          <div class="section-title">IFTA Report</div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-text">
+                Go to <strong>'Reports' → 'IFTA'</strong>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-text">Click <strong>'New Report'</strong></div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-text">
+                Select <strong>vehicle/unit</strong>, choose
+                <strong>date range and quarter</strong>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-text">
+                Click <strong>'Run IFTA'</strong> → then
+                <strong>download</strong> the report
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LESSON 8 -->
+        <div class="page" id="l8">
+          <div class="hero">
+            <div class="hero-badge">📦 Lesson 8</div>
+            <h2>Device Order</h2>
+            <p>
+              How to order ELD devices and understand logistics load
+              terminology.
+            </p>
+          </div>
+
+          <div class="section-title">Device Order Process</div>
+          <div class="highlight-box warn">
+            <div class="hb-title">Required Info for Order</div>
+            <div class="hb-text">
+              ✓ <strong>Confirmed order info</strong> from owner<br />
+              ✓ <strong>Screenshot of payment</strong> (amount)<br />
+              ✓ <strong>Zelle name</strong> (under what name will money
+              come?)<br />
+              ✓ <strong>Tag ID</strong> of who made this order
+            </div>
+          </div>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-text">
+                Provide <strong>Zelle account</strong> to driver
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-text">
+                Driver pays and sends <strong>screenshot as proof</strong>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-text">
+                We <strong>place the order</strong> after confirming payment
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Shipping & Load Terms</div>
+          <div class="term-full">
+            <div class="term-title">Tracking Number</div>
+            <div class="term-def">
+              Unique code (UPS/USPS) assigned when package is shipped. Used to
+              monitor package location from sender to recipient. Enter on
+              carrier's website to see current status.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">CAT Scale</div>
+            <div class="term-def">
+              Large scale at truck stops. Weighs trucks and their loads to
+              ensure they don't exceed legal road weight limits.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">Hot Loads</div>
+            <div class="term-def">
+              Priority shipments that need to be delivered very quickly. Tight
+              deadlines. Highest priority.
+            </div>
+          </div>
+          <div class="term-full">
+            <div class="term-title">Long Mile Loads</div>
+            <div class="term-def">
+              Shipments covering long distances. Require more time and planning
+              for efficient delivery.
+            </div>
+          </div>
+
+          <div class="section-title">Key Documents & Systems</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">FMCSA ELD Report</div>
+              <div class="term-def">
+                Detailed record of truck driver hours. Includes driving times,
+                breaks, rest periods. Used to verify HOS compliance.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Safety Score</div>
+              <div class="term-def">
+                Rating showing how well a company/driver follows safety rules.
+                Better score = safer operations.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">SAFER</div>
+              <div class="term-def">
+                FMCSA website with safety/compliance info for trucking
+                companies. Useful for checking safety records.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">TMS</div>
+              <div class="term-def">
+                Transportation Management System — software that plans best
+                routes and tracks shipments for efficient delivery.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Weigh Station</div>
+              <div class="term-def">
+                Roadside checkpoint where trucks are weighed. Overweight trucks
+                may pay fines or unload cargo.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">Miles</div>
+              <div class="term-def">
+                Total distance a vehicle has driven. Automatically recorded by
+                the ELD device.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LESSON 9 -->
+        <div class="page" id="l9">
+          <div class="hero">
+            <div class="hero-badge">🔌 Lesson 9</div>
+            <h2>Device Connection</h2>
+            <p>How to install, connect, and troubleshoot ELD devices.</p>
+          </div>
+
+          <div class="highlight-box warn">
+            <div class="hb-title">
+              ⚠️ Before Enabling PC Status — Ask Driver:
+            </div>
+            <div class="hb-text">
+              1. "Are you bobtail now?"<br />
+              2. "How long are you planning to roll?"<br /><br />
+              <strong>Important:</strong> Going to facility and trailer hauling
+              on PC status is NOT allowed. Do not use PC for more than
+              <strong>50 miles.</strong>
+            </div>
+          </div>
+
+          <div class="section-title">ELD Installation Steps</div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-text">
+                <strong>Turn OFF vehicle engine</strong> completely. Key to
+                "Off" position before connecting.
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-text">
+                Locate <strong>diagnostic port</strong> inside cabin: under left
+                dashboard, under steering wheel, near/under driver's seat.
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-text">
+                <strong>Attach ELD plug</strong> into diagnostic port. Twist
+                plug base until it locks into place.
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-text">
+                Device starts <strong>syncing with ECM</strong> (Engine Control
+                Module) and ELD application on tablet.
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">5</div>
+              <div class="step-text">
+                <strong>Turn on tablet</strong> — app should start
+                automatically.
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Login & Vehicle Setup</div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-text">
+                <strong>Sign in</strong> with username and password. Contact ELD
+                team if you don't have credentials.
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-text">
+                <strong>Select vehicle</strong> by truck number or VIN. If not
+                showing, boss has assigned truck automatically.
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-text">
+                To switch trucks: <strong>Menu → Change Vehicle</strong>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-text">
+                View last 2 weeks of logs: <strong>"Logs"</strong> on dashboard
+                or menu.
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">5</div>
+              <div class="step-text">
+                To certify logs: click day → hit <strong>"Certify"</strong>. Can
+                certify multiple days at once.
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Fixing the Logbook</div>
+          <div class="highlight-box danger">
+            <div class="hb-title">🔧 Logbook Fix — Do in THIS Order:</div>
+            <div class="hb-text">
+              1. Put yourself <strong>Off Duty</strong><br />
+              2. <strong>Log out</strong> from profile<br />
+              3. Turn <strong>OFF tablet</strong><br />
+              4. Turn <strong>OFF truck</strong><br />
+              5. <strong>Unplug</strong> logbook cable (under steering wheel)<br />
+              6. Wait <strong>2-3 minutes</strong><br />
+              7. <strong>Plug in</strong> cable again<br />
+              8. Turn <strong>ON truck</strong><br />
+              9. Turn <strong>ON tablet</strong><br />
+              10. <strong>Log in</strong> to logbook
+            </div>
+          </div>
+
+          <div class="section-title">ELD Documents in Vehicle</div>
+          <div class="terms-grid">
+            <div class="term-card">
+              <div class="term-title">ELD Sticker</div>
+              <div class="term-def">
+                Label with quick instructions/compliance info for the ELD.
+                Placed inside the vehicle.
+              </div>
+            </div>
+            <div class="term-card">
+              <div class="term-title">ELD Manual</div>
+              <div class="term-def">
+                Booklet with step-by-step setup and usage instructions. Drivers
+                should PRINT and keep it in the vehicle.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LESSON 10 -->
+        <div class="page" id="l10">
+          <div class="hero">
+            <div class="hero-badge">👁️ Lesson 10</div>
+            <h2>Monitoring</h2>
+            <p>
+              How to monitor drivers, handle violations, disconnections, and
+              keep groups updated.
+            </p>
+          </div>
+
+          <div class="section-title">Daily Monitoring Checklist</div>
+          <div class="highlight-box">
+            <div class="hb-title">✓ Check For Each Driver:</div>
+            <div class="hb-text">
+              ☐ Odometer accuracy<br />
+              ☐ Engine hours correct<br />
+              ☐ Location data correct<br />
+              ☐ ELD statuses correct<br />
+              ☐ Logs certified for past days<br />
+              ☐ Profile form (PF) filled<br />
+              ☐ How many hours they have left<br />
+              ☐ Device connected (Bluetooth should be
+              <strong>GREEN</strong>)<br />
+              ☐ After checking — update each group of drivers
+            </div>
+          </div>
+
+          <div class="section-title">Disconnection Message Template</div>
+          <div class="highlight-box warn">
+            <div class="hb-title">Send to Driver & Owner Group:</div>
+            <div class="hb-text">
+              <em>Hello Mr. [name]</em><br />
+              <em
+                >Sir your device is DISCONNECTED right now, please try to
+                connect! Otherwise please let us know, we'll instruct you how
+                you do it!</em
+              ><br />
+              <em>Thank you!</em><br /><br />
+              Also: include a <strong>picture of the issue</strong> and
+              <strong>call the driver</strong> to help reconnect. Bluetooth
+              light must be GREEN when connected.
+            </div>
+          </div>
+
+          <div class="section-title">Violation Message Template</div>
+          <div class="highlight-box danger">
+            <div class="hb-title">Send to Driver Group:</div>
+            <div class="hb-text">
+              <em>Hello Mr. [name]</em><br />
+              <em>Sir you are rolling on Violation</em><br />
+              <em>can you stop and let us know</em><br />
+              <em>thank you</em>
+            </div>
+          </div>
+
+          <div class="section-title">Hours Warning Template</div>
+          <div class="highlight-box success">
+            <div class="hb-title">Send When Driver is Almost Out of Hours:</div>
+            <div class="hb-text">
+              <em>Hello Mr. [name]</em><br />
+              <em
+                >Sir you have only 1 hour and 30 minutes left for your Driving
+                hours, Please try to stop on time</em
+              ><br />
+              <em>Thank you!</em>
+            </div>
+          </div>
+
+          <div class="section-title">Certification & PF Reminder</div>
+          <div class="highlight-box">
+            <div class="hb-title">
+              Send If Driver Hasn't Certified (Last 8 Days) or No PF:
+            </div>
+            <div class="hb-text">
+              <em>Hello Mr. [name]</em><br />
+              <em
+                >Sir please put signatures for your last days, Before starting
+                your Drive. Thank you!</em
+              ><br /><br />
+              <em>Hello Sir [name]</em><br />
+              <em
+                >Sir please fill up your profile form for last days or just send
+                us your BOL we can do it for you! Thank you!</em
+              >
+            </div>
+          </div>
+
+          <div class="section-title">New Driver/Unit Group Update Template</div>
+          <div class="highlight-box">
+            <div class="hb-title">Post to Group When Adding New Driver:</div>
+            <div class="hb-text">
+              Hello team!<br /><br />
+              NEW DRIVER / NEW UNIT<br />
+              Company: [name]<br />
+              Driver name: [name]<br />
+              Truck number: [number]<br /><br />
+              ✅ Telegram contact saved<br />
+              ✅ Group created<br />
+              ✅ Registered on system<br />
+              ✅ Tablet connected<br />
+              ✅ All instructions provided<br />
+              ✅ All 3 boards updated<br /><br />
+              Please assist him in the future. Thank you!
+            </div>
+          </div>
+
+          <div class="section-title">DOT Inspection Update Template</div>
+          <div class="highlight-box success">
+            <div class="hb-title">Post After DOT Inspection:</div>
+            <div class="hb-text">
+              Hello Team!<br />
+              Driver had DOT inspection<br />
+              Company / Driver name / Truck number / Inspection Level<br />
+              Location / Time<br />
+              Inspection Result: Logbook was downloaded and
+              <strong>No violations were discovered ✅</strong><br /><br />
+              We recommend not to edit his logbook until [date + 8 days]<br />
+              Please be informed! Thank you!
+            </div>
+          </div>
+        </div>
+
+        <!-- QUIZ PAGE -->
+        <div class="page" id="quiz">
+          <div class="quiz-header">
+            <h2>🧠 Logistics Knowledge Quiz</h2>
+            <p>Test your knowledge from all 10 lessons</p>
+          </div>
+
+          <div class="quiz-mode-tabs">
+            <button class="tab-btn active" onclick="startQuiz('all')">
+              All Topics
+            </button>
+            <button class="tab-btn" onclick="startQuiz('hos')">
+              HOS Rules
+            </button>
+            <button class="tab-btn" onclick="startQuiz('eld')">
+              ELD Terms
+            </button>
+            <button class="tab-btn" onclick="startQuiz('billing')">
+              Billing
+            </button>
+          </div>
+
+          <div id="quiz-area"></div>
+        </div>
+
+        <!-- USA STATES PAGE -->
+        <div class="page" id="states">
+          <div class="quiz-header">
+            <h2>🗺️ USA States Test</h2>
+            <p>
+              Learn and test all 50 US states — abbreviations and full names
+            </p>
+          </div>
+
+          <div class="quiz-mode-tabs">
+            <button
+              class="tab-btn active"
+              onclick="startStatesMode('flashcard')"
+            >
+              📇 Flashcards
+            </button>
+            <button class="tab-btn" onclick="startStatesMode('abbr-to-name')">
+              Abbr → Full Name
+            </button>
+            <button class="tab-btn" onclick="startStatesMode('name-to-abbr')">
+              Full Name → Abbr
+            </button>
+            <button class="tab-btn" onclick="startStatesMode('matching')">
+              🔗 Matching
+            </button>
+          </div>
+
+          <div id="states-area"></div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ============ NAVIGATION ============
+      let visitedPages = new Set(["l1"]);
+
+      function showPage(id, el) {
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+        el.classList.add("active");
+        visitedPages.add(id);
+
+        const titles = {
+          l1: "Lesson 1 — What is Logistics?",
+          l2: "Lesson 2 — Departments",
+          l3: "Lesson 3 — HOS Rules",
+          l4: "Lesson 4 — ELD Devices & Platforms",
+          l5: "Lesson 5 — ELD Logs",
+          l6: "Lesson 6 — Billing Management",
+          l7: "Lesson 7 — Company Activation",
+          l8: "Lesson 8 — Device Order",
+          l9: "Lesson 9 — Device Connection",
+          l10: "Lesson 10 — Monitoring",
+          quiz: "Logistics Quiz",
+          states: "USA States Test",
+        };
+        document.getElementById("page-title").textContent = titles[id] || id;
+
+        const lessons = [
+          "l1",
+          "l2",
+          "l3",
+          "l4",
+          "l5",
+          "l6",
+          "l7",
+          "l8",
+          "l9",
+          "l10",
+        ];
+        const visited = lessons.filter((l) => visitedPages.has(l)).length;
+        const pct = Math.round((visited / 10) * 100);
+        document.getElementById("progress-bar").style.width = pct + "%";
+        document.getElementById("progress-text").textContent =
+          pct + "% complete";
+
+        if (id === "quiz") initQuiz();
+        if (id === "states") initStates();
+      }
+
+      // ============ QUIZ ============
+      const allQuestions = [
+        {
+          q: "What does HOS stand for?",
+          opts: [
+            "Hours of Service",
+            "Hours of Speed",
+            "Highway on Safety",
+            "Hours of Supervision",
+          ],
+          ans: 0,
+          ex: "HOS = Hours of Service. Maximum time drivers can be on duty including driving time.",
+        },
+        {
+          q: "What is the maximum driving hours in a 14-hour shift?",
+          opts: ["8 hours", "10 hours", "11 hours", "14 hours"],
+          ans: 2,
+          ex: "Drivers can only drive 11 hours within the 14-hour window.",
+        },
+        {
+          q: "What does FMCSA stand for?",
+          opts: [
+            "Federal Motor Carrier Safety Administration",
+            "Federal Motor Car Speed Act",
+            "Fleet Management Carrier Safety Agency",
+            "Federal Motorway Control Safety Act",
+          ],
+          ans: 0,
+          ex: "FMCSA regulates the trucking industry and reduces crashes involving large trucks.",
+        },
+        {
+          q: "How many Red States have stricter ELD enforcement?",
+          opts: ["5", "8", "10", "12"],
+          ans: 2,
+          ex: "There are 10 RED states: Washington, Florida, Oregon, Wyoming, Arizona, New Mexico, Idaho, Utah, California, Montana.",
+        },
+        {
+          q: "What does BOL stand for?",
+          opts: [
+            "Bill of Landing",
+            "Bill of Lading",
+            "Board of Logistics",
+            "Bureau of Licensing",
+          ],
+          ans: 1,
+          ex: "BOL = Bill of Lading. A legal document issued by a carrier to a shipper detailing type, quantity, and destination of goods.",
+        },
+        {
+          q: "How long must a break be after 8 cumulative driving hours?",
+          opts: ["15 minutes", "20 minutes", "30 minutes", "45 minutes"],
+          ans: 2,
+          ex: "A 30-consecutive-minute break is required after 8 cumulative hours of driving.",
+        },
+        {
+          q: "What is the 70/8 rule?",
+          opts: [
+            "70 mph max speed for 8 hours",
+            "70 hours max work in 8 consecutive days",
+            "70 miles max in 8 hours",
+            "70 minute breaks over 8 days",
+          ],
+          ans: 1,
+          ex: "70-hour/8-day rule: max 70 hours of working time (drive + on-duty) in 8 consecutive days.",
+        },
+        {
+          q: "What does ELD stand for?",
+          opts: [
+            "Electronic Logging Device",
+            "Engine Log Data",
+            "Electronic License Documentation",
+            "Emergency Log Display",
+          ],
+          ans: 0,
+          ex: "ELD = Electronic Logging Device. Automatically records driving time and HOS for compliance.",
+        },
+        {
+          q: "What speed does ELD auto-switch to Driving status?",
+          opts: ["3 mph", "5 mph", "10 mph", "15 mph"],
+          ans: 1,
+          ex: "ELD automatically switches to Driving status once the vehicle moves at ≥5 mph.",
+        },
+        {
+          q: "What does PC status mean?",
+          opts: [
+            "Pre-Check status",
+            "Personal Conveyance",
+            "Priority Cargo",
+            "Power Connection",
+          ],
+          ans: 1,
+          ex: "PC = Personal Conveyance. When a driver uses the truck for personal needs while NOT working. Max 50 miles recommended.",
+        },
+        {
+          q: "What does DVIR stand for?",
+          opts: [
+            "Driver's Vehicle Inspection Report",
+            "Daily Vehicle Info Record",
+            "Driver Violation Incident Report",
+            "Daily Vehicle Insurance Record",
+          ],
+          ans: 0,
+          ex: "DVIR = Driver's Vehicle Inspection Report. Filled at end of day to report unsafe/missing equipment.",
+        },
+        {
+          q: "Which ELD platform costs $79 per truck/month?",
+          opts: ["TT ELD", "Blue Star ELD", "Factor ELD", "Powertrucks ELD"],
+          ans: 2,
+          ex: "Factor ELD costs $79 per truck per month. Blue Star is $105, TT ELD is $89, Powertrucks is $80.",
+        },
+        {
+          q: "What does RECAP mean in HOS?",
+          opts: [
+            "Hours reset after 8 days",
+            "Hours added from previous days back to new cycle",
+            "Extra hours for emergencies",
+            "Recertification of logs",
+          ],
+          ans: 1,
+          ex: "RECAP: Your 1st day's working hours get added back on your 9th day instead of taking the 34-hour reset.",
+        },
+        {
+          q: "What is Yard Move?",
+          opts: [
+            "Moving to a different state",
+            "Repositioning truck in a yard or dock",
+            "Moving goods from warehouse",
+            "Long distance empty drive",
+          ],
+          ans: 1,
+          ex: "Yard Move: moving truck in the yard or to loading dock. Does NOT affect 11h drive time but DOES affect 14h clock.",
+        },
+        {
+          q: "What does PTI stand for?",
+          opts: [
+            "Pre-Trip Inspection",
+            "Post-Travel Inspection",
+            "Prior Truck Inspection",
+            "Pre-Transport Investigation",
+          ],
+          ans: 0,
+          ex: "PTI = Pre-Trip Inspection. Required by law before driving each day (~15 min). Logged as 'on duty not driving'.",
+        },
+        {
+          q: "How many consecutive off-duty hours are needed to reset the 70-hour cycle?",
+          opts: ["10 hours", "24 hours", "34 hours", "48 hours"],
+          ans: 2,
+          ex: "34 hours of consecutive off-duty time resets your 70-hour cycle completely.",
+        },
+        {
+          q: "What does IFTA stand for?",
+          opts: [
+            "International Freight Transport Agreement",
+            "International Fuel Tax Agreement",
+            "Interstate Freight Tracking Authority",
+            "International Fuel Transport Act",
+          ],
+          ans: 1,
+          ex: "IFTA = International Fuel Tax Agreement. Simplifies fuel tax accounting for truckers crossing state lines.",
+        },
+        {
+          q: "What happens with Unidentified Driving Records?",
+          opts: [
+            "Accept them always",
+            "Reject/No them always",
+            "Transfer them to safety",
+            "Delete them immediately",
+          ],
+          ans: 1,
+          ex: "Always REJECT/NO unidentified driving events. They occur when driving disconnected or in areas with bad internet.",
+        },
+        {
+          q: "What does Deadheading mean?",
+          opts: [
+            "Driving without a license",
+            "Driving with no load in the cab",
+            "Driving with an empty trailer",
+            "Driving at night",
+          ],
+          ans: 2,
+          ex: "Deadheading = driving a cargo truck pulling an EMPTY trailer.",
+        },
+        {
+          q: "What does 'Bobtail' (PO) mean?",
+          opts: [
+            "A small truck",
+            "Semi-truck without an attached trailer",
+            "An empty trailer",
+            "A broken-down truck",
+          ],
+          ans: 1,
+          ex: "Bobtail/Power Only (PO) = the semi-truck is on the road WITHOUT an attached trailer.",
+        },
+        {
+          q: "For how many days can auditors request ELD logs during a Safety Audit?",
+          opts: ["1 month", "3 months", "6 months", "1 year"],
+          ans: 2,
+          ex: "Auditors have access to ELD reports for the past 6 months, but usually request last 1 month logs.",
+        },
+        {
+          q: "What does SSB stand for?",
+          opts: [
+            "Standard Sleep Break",
+            "Split Sleeper Berth",
+            "Simultaneous Shift Break",
+            "Safe Sleep Benefit",
+          ],
+          ans: 1,
+          ex: "SSB = Split Sleeper Berth. Two rest periods combined to equal at least 10 hours off-duty.",
+        },
+        {
+          q: "When is the subscription auto-charged monthly?",
+          opts: [
+            "Last day of month",
+            "15th of month",
+            "1st of each month",
+            "When driver first drives",
+          ],
+          ans: 2,
+          ex: "The system automatically charges on the 1st day of each month for active vehicles.",
+        },
+        {
+          q: "What does a VOIDED billing status mean?",
+          opts: [
+            "Payment pending",
+            "Invoice fully paid",
+            "Invoice canceled, no payment needed",
+            "Payment delayed",
+          ],
+          ans: 2,
+          ex: "VOIDED = invoice has been canceled and is no longer valid. No payment is needed.",
+        },
+        {
+          q: "What color should Bluetooth indicator be when ELD is properly connected?",
+          opts: ["Red", "Yellow", "Blue", "Green"],
+          ans: 3,
+          ex: "Bluetooth indicator should be GREEN when the ELD device is properly connected.",
+        },
+      ];
+
+      let quizQuestions = [];
+      let quizAnswered = 0;
+      let quizCorrect = 0;
+
+      function startQuiz(mode) {
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        event.target.classList.add("active");
+
+        let filtered = allQuestions;
+        if (mode === "hos")
+          filtered = allQuestions.filter((_, i) =>
+            [0, 1, 5, 6, 13, 15, 21].includes(i),
+          );
+        else if (mode === "eld")
+          filtered = allQuestions.filter((_, i) =>
+            [3, 7, 8, 9, 10, 17, 19, 20, 24].includes(i),
+          );
+        else if (mode === "billing")
+          filtered = allQuestions.filter((_, i) => [11, 22, 23].includes(i));
+
+        quizQuestions = shuffle([...filtered]).slice(
+          0,
+          Math.min(filtered.length, 15),
+        );
+        quizAnswered = 0;
+        quizCorrect = 0;
+        renderQuiz();
+      }
+
+      function initQuiz() {
+        quizQuestions = shuffle([...allQuestions]).slice(0, 15);
+        quizAnswered = 0;
+        quizCorrect = 0;
+        renderQuiz();
+      }
+
+      function renderQuiz() {
+        const area = document.getElementById("quiz-area");
+        if (quizAnswered === quizQuestions.length) {
+          showScore(area);
+          return;
+        }
+
+        const q = quizQuestions[quizAnswered];
+        area.innerHTML = `
+      <div class="q-card">
+        <div class="q-meta">
+          <span class="q-num">Question ${quizAnswered + 1} of ${quizQuestions.length}</span>
+          <span class="q-num">${quizCorrect} correct</span>
+        </div>
+        <div class="q-text">${q.q}</div>
+        <div class="q-options">
+          ${q.opts.map((o, i) => `<div class="q-opt" onclick="checkAns(${i})">${o}</div>`).join("")}
+        </div>
+        <div class="q-feedback" id="qfb"></div>
+        <div id="q-next" style="margin-top:16px;display:none">
+          <button class="btn btn-primary" onclick="nextQ()">Next Question →</button>
+        </div>
+      </div>
+    `;
+      }
+
+      function checkAns(idx) {
+        const q = quizQuestions[quizAnswered];
+        const opts = document.querySelectorAll(".q-opt");
+        opts.forEach((o) => o.classList.add("disabled"));
+        opts[idx].classList.add(idx === q.ans ? "correct" : "wrong");
+        if (idx !== q.ans) opts[q.ans].classList.add("correct");
+
+        const fb = document.getElementById("qfb");
+        fb.className = "q-feedback show " + (idx === q.ans ? "ok" : "bad");
+        fb.textContent = (idx === q.ans ? "✓ Correct! " : "✗ Wrong. ") + q.ex;
+
+        if (idx === q.ans) quizCorrect++;
+        document.getElementById("q-next").style.display = "block";
+      }
+
+      function nextQ() {
+        quizAnswered++;
+        renderQuiz();
+      }
+
+      function showScore(area) {
+        const pct = Math.round((quizCorrect / quizQuestions.length) * 100);
+        const deg = Math.round(3.6 * pct);
+        const msg =
+          pct >= 80
+            ? "🏆 Excellent! You know this well."
+            : pct >= 60
+              ? "👍 Good job! Review the weak areas."
+              : "📚 Keep studying! Go back to the lessons.";
+        area.innerHTML = `
+      <div class="score-card">
+        <div class="score-ring" style="background: conic-gradient(var(--accent) ${deg}deg, var(--surface2) 0deg)">
+          <div class="score-num">${pct}%</div>
+        </div>
+        <div class="score-title">${quizCorrect} / ${quizQuestions.length} Correct</div>
+        <div class="score-sub">${msg}</div>
+        <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="initQuiz()">Try Again</button>
+          <button class="btn btn-secondary" onclick="reviewWrong()">Review Wrong Answers</button>
+        </div>
+      </div>
+    `;
+      }
+
+      function reviewWrong() {
+        initQuiz();
+      }
+
+      // ============ USA STATES ============
+      const states = [
+        ["AL", "Alabama"],
+        ["AK", "Alaska"],
+        ["AZ", "Arizona"],
+        ["AR", "Arkansas"],
+        ["CA", "California"],
+        ["CO", "Colorado"],
+        ["CT", "Connecticut"],
+        ["DE", "Delaware"],
+        ["FL", "Florida"],
+        ["GA", "Georgia"],
+        ["HI", "Hawaii"],
+        ["ID", "Idaho"],
+        ["IL", "Illinois"],
+        ["IN", "Indiana"],
+        ["IA", "Iowa"],
+        ["KS", "Kansas"],
+        ["KY", "Kentucky"],
+        ["LA", "Louisiana"],
+        ["ME", "Maine"],
+        ["MD", "Maryland"],
+        ["MA", "Massachusetts"],
+        ["MI", "Michigan"],
+        ["MN", "Minnesota"],
+        ["MS", "Mississippi"],
+        ["MO", "Missouri"],
+        ["MT", "Montana"],
+        ["NE", "Nebraska"],
+        ["NV", "Nevada"],
+        ["NH", "New Hampshire"],
+        ["NJ", "New Jersey"],
+        ["NM", "New Mexico"],
+        ["NY", "New York"],
+        ["NC", "North Carolina"],
+        ["ND", "North Dakota"],
+        ["OH", "Ohio"],
+        ["OK", "Oklahoma"],
+        ["OR", "Oregon"],
+        ["PA", "Pennsylvania"],
+        ["RI", "Rhode Island"],
+        ["SC", "South Carolina"],
+        ["SD", "South Dakota"],
+        ["TN", "Tennessee"],
+        ["TX", "Texas"],
+        ["UT", "Utah"],
+        ["VT", "Vermont"],
+        ["VA", "Virginia"],
+        ["WA", "Washington"],
+        ["WV", "West Virginia"],
+        ["WI", "Wisconsin"],
+        ["WY", "Wyoming"],
+      ];
+
+      let statesMode = "flashcard";
+      let stateIdx = 0;
+      let stateList = [];
+      let stateCorrect = 0;
+      let stateAnswered = 0;
+      let matchSelected = null;
+      let matchPairs = [];
+      let matchedPairs = [];
+
+      function initStates() {
+        startStatesMode("flashcard");
+      }
+
+      function startStatesMode(mode) {
+        statesMode = mode;
+        document
+          .querySelectorAll(".tab-btn")
+          .forEach((b) => b.classList.remove("active"));
+        event.target.classList.add("active");
+
+        stateList = shuffle([...states]);
+        stateIdx = 0;
+        stateCorrect = 0;
+        stateAnswered = 0;
+        matchSelected = null;
+        matchedPairs = [];
+
+        if (mode === "flashcard") renderFlashcard();
+        else if (mode === "abbr-to-name") renderStateQuiz("abbr");
+        else if (mode === "name-to-abbr") renderStateQuiz("name");
+        else if (mode === "matching") renderMatching();
+      }
+
+      function renderFlashcard() {
+        const area = document.getElementById("states-area");
+        if (stateIdx >= stateList.length) {
+          area.innerHTML = `
+        <div class="score-card">
+          <div class="score-num" style="font-size:48px">🎉</div>
+          <div class="score-title">All 50 States Reviewed!</div>
+          <div class="score-sub">You went through all state abbreviations.</div>
+          <button class="btn btn-primary" style="margin-top:20px" onclick="startStatesMode('flashcard')">Start Over</button>
+        </div>`;
+          return;
+        }
+        const s = stateList[stateIdx];
+        let flipped = false;
+        area.innerHTML = `
+      <div style="text-align:center;margin-bottom:16px;color:var(--muted);font-family:var(--mono);font-size:12px">${stateIdx + 1} / 50</div>
+      <div class="q-card" id="fc" style="cursor:pointer;text-align:center;padding:40px;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center" onclick="flipCard()">
+        <div style="font-size:64px;font-weight:800;font-family:var(--mono);color:var(--accent)" id="fc-front">${s[0]}</div>
+        <div style="color:var(--muted);font-size:13px;margin-top:8px">Click to reveal full name</div>
+        <div id="fc-back" style="display:none;font-size:28px;font-weight:700;color:var(--text);margin-top:8px">${s[1]}</div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:16px;justify-content:center">
+        <button class="btn btn-secondary" onclick="prevCard()">← Previous</button>
+        <button class="btn btn-primary" onclick="nextCard()">Next →</button>
+      </div>
+      <div style="margin-top:16px">
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;text-align:center">🔴 Red States (avoid new hours)</div>
+        <div class="states-grid" style="justify-content:center">
+          ${["WA", "FL", "OR", "WY", "AZ", "NM", "ID", "UT", "CA", "MT"].map((a) => `<div class="state-chip" style="${s[0] === a ? "border-color:#ef4444;background:rgba(239,68,68,0.3)" : ""}">${a}</div>`).join("")}
+        </div>
+      </div>`;
+      }
+
+      function flipCard() {
+        const f = document.getElementById("fc-front");
+        const b = document.getElementById("fc-back");
+        if (b.style.display === "none") {
+          b.style.display = "block";
+          f.nextElementSibling.style.display = "none";
+        } else {
+          b.style.display = "none";
+          f.nextElementSibling.style.display = "block";
+        }
+      }
+
+      function nextCard() {
+        stateIdx = Math.min(stateIdx + 1, 49);
+        if (stateIdx < stateList.length) renderFlashcard();
+        else {
+          stateIdx = stateList.length;
+          renderFlashcard();
+        }
+      }
+      function prevCard() {
+        stateIdx = Math.max(0, stateIdx - 1);
+        renderFlashcard();
+      }
+
+      function renderStateQuiz(type) {
+        const area = document.getElementById("states-area");
+        if (stateAnswered >= stateList.length || stateIdx >= stateList.length) {
+          const pct = Math.round((stateCorrect / stateList.length) * 100);
+          area.innerHTML = `
+        <div class="score-card">
+          <div class="score-ring" style="background:conic-gradient(var(--accent) ${Math.round(3.6 * pct)}deg, var(--surface2) 0deg)">
+            <div class="score-num">${pct}%</div>
+          </div>
+          <div class="score-title">${stateCorrect} / 50 Correct</div>
+          <div class="score-sub">${pct >= 80 ? "Excellent USA States knowledge!" : pct >= 60 ? "Good! Keep practicing." : "Keep studying the flashcards first!"}</div>
+          <button class="btn btn-primary" style="margin-top:20px" onclick="startStatesMode('${type === "abbr" ? "abbr-to-name" : "name-to-abbr"}')">Try Again</button>
+        </div>`;
+          return;
+        }
+
+        const s = stateList[stateIdx];
+        const question =
+          type === "abbr"
+            ? `What state is <strong>${s[0]}</strong>?`
+            : `Abbreviation for <strong>${s[1]}</strong>?`;
+        const correct = type === "abbr" ? s[1] : s[0];
+
+        // Get wrong options
+        const wrong = shuffle(
+          states.filter((x) => x[type === "abbr" ? 1 : 0] !== correct),
+        )
+          .slice(0, 3)
+          .map((x) => x[type === "abbr" ? 1 : 0]);
+        const opts = shuffle([correct, ...wrong]);
+
+        area.innerHTML = `
+      <div class="q-card">
+        <div class="q-meta">
+          <span class="q-num">State ${stateAnswered + 1} of 50</span>
+          <span class="q-num">${stateCorrect} correct</span>
+        </div>
+        <div class="q-text">${question}</div>
+        <div class="q-options">
+          ${opts.map((o) => `<div class="q-opt" onclick="checkState('${o}','${correct}','${type}')">${o}</div>`).join("")}
+        </div>
+        <div class="q-feedback" id="sfb"></div>
+        <div id="s-next" style="margin-top:16px;display:none">
+          <button class="btn btn-primary" onclick="nextState('${type}')">Next →</button>
+        </div>
+      </div>`;
+      }
+
+      function checkState(selected, correct, type) {
+        const opts = document.querySelectorAll(".q-opt");
+        opts.forEach((o) => {
+          o.classList.add("disabled");
+          if (o.textContent.trim() === correct) o.classList.add("correct");
+          else if (o.textContent.trim() === selected && selected !== correct)
+            o.classList.add("wrong");
+        });
+        const fb = document.getElementById("sfb");
+        if (selected === correct) {
+          fb.className = "q-feedback show ok";
+          fb.textContent = "✓ Correct!";
+          stateCorrect++;
+        } else {
+          const s = stateList[stateIdx];
+          fb.className = "q-feedback show bad";
+          fb.textContent = `✗ Wrong. ${s[0]} = ${s[1]}`;
+        }
+        stateAnswered++;
+        document.getElementById("s-next").style.display = "block";
+      }
+
+      function nextState(type) {
+        stateIdx++;
+        renderStateQuiz(type);
+      }
+
+      function renderMatching() {
+        const area = document.getElementById("states-area");
+        const batch = stateList.slice(0, 8);
+        matchPairs = batch;
+        matchedPairs = [];
+        matchSelected = null;
+
+        const abbrs = shuffle(batch.map((s) => s[0]));
+        const names = shuffle(batch.map((s) => s[1]));
+
+        area.innerHTML = `
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Match the abbreviation with the full state name. Click one from each column.</div>
+      <div class="matching-wrap">
+        <div>
+          <div class="match-col"><h4>Abbreviation</h4>
+          ${abbrs.map((a) => `<div class="match-item" id="abbr-${a}" onclick="selectMatch('abbr','${a}')">${a}</div>`).join("")}
+          </div>
+        </div>
+        <div>
+          <div class="match-col"><h4>Full Name</h4>
+          ${names.map((n) => `<div class="match-item" id="name-${n.replace(/ /g, "_")}" onclick="selectMatch('name','${n}')">${n}</div>`).join("")}
+          </div>
+        </div>
+      </div>
+      <div id="match-score" style="color:var(--muted);font-size:13px;margin-top:8px"></div>
+      <button class="btn btn-secondary" style="margin-top:16px" onclick="startStatesMode('matching')">New Set</button>
+    `;
+      }
+
+      function selectMatch(type, val) {
+        const elId =
+          type === "abbr" ? `abbr-${val}` : `name-${val.replace(/ /g, "_")}`;
+        const el = document.getElementById(elId);
+        if (el.classList.contains("matched")) return;
+
+        if (!matchSelected) {
+          document
+            .querySelectorAll(".match-item")
+            .forEach((m) => m.classList.remove("selected"));
+          el.classList.add("selected");
+          matchSelected = { type, val };
+        } else {
+          if (matchSelected.type === type) {
+            document
+              .querySelectorAll(".match-item")
+              .forEach((m) => m.classList.remove("selected"));
+            el.classList.add("selected");
+            matchSelected = { type, val };
+            return;
+          }
+
+          const abbr = matchSelected.type === "abbr" ? matchSelected.val : val;
+          const name = matchSelected.type === "name" ? matchSelected.val : val;
+          const pair = matchPairs.find((p) => p[0] === abbr && p[1] === name);
+
+          const abbrEl = document.getElementById(`abbr-${abbr}`);
+          const nameEl = document.getElementById(
+            `name-${name.replace(/ /g, "_")}`,
+          );
+
+          if (pair) {
+            abbrEl.classList.add("matched");
+            nameEl.classList.add("matched");
+            matchedPairs.push(pair);
+            const score = document.getElementById("match-score");
+            score.textContent = `✓ ${matchedPairs.length} / ${matchPairs.length} matched`;
+            if (matchedPairs.length === matchPairs.length) {
+              score.innerHTML = '🎉 All matched! Click "New Set" for more.';
+            }
+          } else {
+            abbrEl.classList.add("wrong-match");
+            nameEl.classList.add("wrong-match");
+            setTimeout(() => {
+              abbrEl.classList.remove("wrong-match", "selected");
+              nameEl.classList.remove("wrong-match", "selected");
+            }, 700);
+          }
+
+          document
+            .querySelectorAll(".match-item")
+            .forEach((m) => m.classList.remove("selected"));
+          matchSelected = null;
+        }
+      }
+
+      // ============ UTILS ============
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      // Init quiz and states on load if needed
+      window.addEventListener("DOMContentLoaded", () => {});
+    </script>
+  </body>
+</html>
